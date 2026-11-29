@@ -926,7 +926,7 @@ def _stream_with_retries(
             )
             if not outcome.retry:
                 # _classify_error garantit un message quand retry est False.
-                assert outcome.error_message is not None
+                assert outcome.error_message is not None  # noqa: S101
                 yield outcome.error_message
                 return
             if outcome.switch_model:

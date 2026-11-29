@@ -410,7 +410,11 @@ class Client:
                 derniere = erreur
             if essai < self.max_retries:
                 time.sleep(_ATTENTE_ENTRE_ESSAIS * (essai + 1))
-        raise derniere  # ty: ignore[invalid-raise]
+        if derniere is None:
+            # Seul un max_retries négatif mène ici : aucun essai n'a été tenté.
+            msg = f"max_retries invalide : {self.max_retries}"
+            raise LLMError(msg)
+        raise derniere
 
     def _ouvrir(self, chemin: str, corps: dict[str, Any]) -> Iterator[Chunk]:
         """Ouvre la réponse en flux, en laissant remonter nos propres erreurs.

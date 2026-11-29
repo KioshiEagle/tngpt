@@ -208,7 +208,7 @@ def crawl(
     from .catalog import _ingest_worker  # noqa: PLC0415
     from .models import DOC_INDEXING, DOC_ORIGIN_WEB, Document, db  # noqa: PLC0415
 
-    app = current_app._get_current_object()  # noqa: SLF001  # ty: ignore[unresolved-attribute]
+    app = current_app._get_current_object()  # noqa: SLF001  # ty: ignore[missing-attribute]
     depot = Path(app.config["UPLOAD_DIR"])
     depot.mkdir(parents=True, exist_ok=True)
 

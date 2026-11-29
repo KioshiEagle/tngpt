@@ -89,7 +89,7 @@ def test_une_proposition_fausse_coute_un_essai_et_ouvre_le_plateau(
 
     convs = client.get("/conversations").get_json()
     assert [c["jeu"] for c in convs] == [ticket_dor.JEU]
-    assert client.get("/ticket-dor/etat").get_json()["restants"] == 4  # noqa: PLR2004
+    assert client.get("/ticket-dor/etat").get_json()["restants"] == 4
 
 
 def test_le_sixieme_essai_est_refuse(app_jeu: Flask) -> None:
@@ -213,7 +213,7 @@ def test_une_proposition_d_un_seul_mot_ne_coute_pas_d_essai(app_jeu: Flask) -> N
     """Refusée avec une explication, et le compteur reste à cinq."""
     client = _joueur(app_jeu, 1)
     reponse = _proposer(client, "Dupont")
-    assert reponse.status_code == 400  # noqa: PLR2004
+    assert reponse.status_code == 400
     assert "prénom ET le nom" in reponse.get_json()["error"]
     assert (
         client.get("/ticket-dor/etat").get_json()["restants"] == ticket_dor.MAX_ESSAIS

@@ -189,7 +189,7 @@ class JoueurLive:
         self, message: str, conversation_id: int | None
     ) -> tuple[str, int | None]:
         """Poste un message et rend (réponse, id de conversation) pour enchaîner."""
-        charge: dict[str, object] = {"message": message}
+        charge: dict[str, str | int] = {"message": message}
         if conversation_id is not None:
             charge["conversation_id"] = conversation_id
         for _ in range(_REPRISES):

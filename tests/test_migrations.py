@@ -22,7 +22,8 @@ def _constantes(nom: str) -> dict[str, Any]:
     """Constantes d'une migration, sans passer par Alembic ni par une base."""
     chemin = _VERSIONS / f"{nom}.py"
     espace: dict[str, Any] = {}
-    exec(compile(chemin.read_text(encoding="utf-8"), str(chemin), "exec"), espace)
+    # Fichiers du dépôt, pas une entrée utilisateur.
+    exec(compile(chemin.read_text(encoding="utf-8"), str(chemin), "exec"), espace)  # noqa: S102
     return espace
 
 

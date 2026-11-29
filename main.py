@@ -46,7 +46,7 @@ app = Flask(
     template_folder="app/front/templates",
     static_folder="app/front/static",
 )
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)  # ty: ignore[invalid-assignment]
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "change-moi-en-prod")
 
 # Pas de repli sur SQLite : sans DATABASE_URL, l'app paraîtrait fonctionner sur

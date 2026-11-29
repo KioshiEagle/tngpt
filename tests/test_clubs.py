@@ -607,4 +607,4 @@ def test_budget_par_defaut_couvre_l_annuaire_sans_bureaux() -> None:
 
     Mesuré : 45 entités décrites pèsent 5 666 caractères sans les bureaux.
     """
-    assert BUDGET_ANNUAIRE > 5666  # noqa: PLR2004
+    assert BUDGET_ANNUAIRE > 5666

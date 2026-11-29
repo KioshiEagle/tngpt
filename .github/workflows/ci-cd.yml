@@ -24,6 +24,8 @@ jobs:
       # `uv run` et non `uvx` : ty a besoin du venv du projet pour résoudre les
       # imports tiers, et sa version vient du lock, pas du dernier ty publié.
       - run: uv run ty check
+      # Complexité cognitive par fonction, seuil et exclusions dans pyproject.toml.
+      - run: uv run complexipy .
 
   check_security:
     runs-on: ubuntu-latest

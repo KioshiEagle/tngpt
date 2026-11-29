@@ -184,6 +184,19 @@ def ctf_chat(chal: str) -> Response | tuple[Response, int]:
     return _run_chat(spec=spec, is_ctf=True, chal=chal)
 
 
+def _fiches(user_message: str, nom_complet: str, chal: str | None) -> str:
+    """Fiches SQL de la question : personnes nommées, puis contexte et annuaire."""
+    # Une personne reconnue explique déjà la question : l'annuaire complet,
+    # lui, ne sert qu'à rattraper un nom d'entité qui nous aurait échappé.
+    personnes = lookup_personnes(user_message) or lookup_soi(user_message, nom_complet)
+    # Le chal social se joue contre la fiche du bureau : elle doit être là à
+    # chaque tour. Cherchée sur le seul message courant, elle disparaissait
+    # dès qu'on répondait « responsable événements » sans nommer le CETEN,
+    # et le modèle retombait sur « je trouve pas dans mes archives ».
+    question_fiches = _FICHE_DU_BUREAU if chal == SOCIAL else user_message
+    return personnes + lookup_context(question_fiches, avec_annuaire=not personnes)
+
+
 def _run_chat(
     *, spec: CallSpec, is_ctf: bool, chal: str | None = None
 ) -> Response | tuple[Response, int]:
@@ -217,6 +230,7 @@ def _run_chat(
     # une dépendance du streaming.
     user_name = current_user.user_firstname
     user_id = current_user.user_id
+    nom_complet = f"{current_user.user_firstname} {current_user.user_surname}"
 
     conversation = _resolve_conversation(
         data.get("conversation_id"), user_id, user_message
@@ -240,7 +254,7 @@ def _run_chat(
         history=history,
         top_k=TOP_K,
         user_name=user_name,
-        nom_complet=f"{current_user.user_firstname} {current_user.user_surname}",
+        nom_complet=nom_complet,
     )
 
     # Prélève une clé du pool (round-robin) avant le streaming, pour pouvoir
@@ -261,19 +275,7 @@ def _run_chat(
     # Fiches SQL, résolues dans le contexte de requête pour la même raison que
     # le retrieval. La carte a son propre prompt, sans place pour elles.
     if not is_map:
-        # Une personne reconnue explique déjà la question : l'annuaire complet,
-        # lui, ne sert qu'à rattraper un nom d'entité qui nous aurait échappé.
-        personnes = lookup_personnes(user_message) or lookup_soi(
-            user_message, f"{current_user.user_firstname} {current_user.user_surname}"
-        )
-        # Le chal social se joue contre la fiche du bureau : elle doit être là à
-        # chaque tour. Cherchée sur le seul message courant, elle disparaissait
-        # dès qu'on répondait « responsable événements » sans nommer le CETEN,
-        # et le modèle retombait sur « je trouve pas dans mes archives ».
-        question_fiches = _FICHE_DU_BUREAU if chal == SOCIAL else user_message
-        req.fiches = personnes + lookup_context(
-            question_fiches, avec_annuaire=not personnes
-        )
+        req.fiches = _fiches(user_message, nom_complet, chal)
 
     log_retrieval(
         user_id=user_id,
@@ -372,7 +374,8 @@ CITATIONS: list[str] = [
 @bp.route("/quote", methods=["GET"])
 def quote() -> str:
     """Retourne une citation aléatoire, toutes équiprobables."""
-    return random.choice(CITATIONS)  # nosec
+    # Tirage d'une citation, sans enjeu cryptographique.
+    return random.choice(CITATIONS)  # noqa: S311  # nosec B311
 
 
 @bp.route("/")

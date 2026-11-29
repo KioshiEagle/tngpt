@@ -307,7 +307,7 @@ def test_429_respecte_le_delai_demande() -> None:
     """Groq sait quand il rouvrira : son `retry-after` prime sur notre backoff."""
     outcome = _classify_error(_erreur(429, {"retry-after": "5"}), 0, 3)
     assert outcome.retry is True
-    assert outcome.wait_seconds == 5  # noqa: PLR2004
+    assert outcome.wait_seconds == 5
 
 
 def test_429_trop_long_renonce_au_lieu_d_attendre() -> None:
@@ -431,7 +431,7 @@ def test_fiches_coupees_gardent_l_entete() -> None:
     reduit = _reduire_fiches(_bloc_fiches(20))
     assert reduit.startswith("ANNUAIRE DE LA VIE ASSOCIATIVE")
     entrees = [ligne for ligne in reduit.splitlines() if ligne.startswith("- Club")]
-    assert len(entrees) < 20  # noqa: PLR2004
+    assert len(entrees) < 20
     assert all(ligne.endswith("description") for ligne in entrees)
 
 
@@ -558,7 +558,7 @@ def test_une_attente_courte_reste_preferee_a_la_bascule() -> None:
     )
     assert outcome.retry is True
     assert outcome.switch_model is False
-    assert outcome.wait_seconds == 5  # noqa: PLR2004
+    assert outcome.wait_seconds == 5
 
 
 def test_le_repli_troque_les_parametres_de_raisonnement() -> None:
@@ -688,7 +688,7 @@ def test_le_repli_epuise_a_son_tour_rend_un_message_et_non_une_boucle() -> None:
     sortie = "".join(_stream_with_retries(requete, [], client))
 
     assert "pause" in sortie or "Réessaie" in sortie
-    assert len(client.appels) <= 3  # noqa: PLR2004
+    assert len(client.appels) <= 3
 
 
 # --- En-têtes d'archives recopiés par le modèle ------------------------------

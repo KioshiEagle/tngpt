@@ -215,4 +215,4 @@ def test_l_attente_demandee_est_transmise(monkeypatch: pytest.MonkeyPatch) -> No
     with pytest.raises(LLMStatutError) as erreur:
         client.chat.completions.create(model="m", messages=[], stream=True)
 
-    assert erreur.value.retry_after == 12.0  # noqa: PLR2004
+    assert erreur.value.retry_after == 12.0

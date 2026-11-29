@@ -29,7 +29,8 @@ DEBRANCHE = "debranche"
 # Posés dans l'onglet CTF du panel et rangés en base : ni .env ni redéploiement.
 # Le flag de l'acte 2 n'y est pas : il n'existe que sur les clés USB.
 FLAG_ACTE_1 = "ctf_boss_flag_acte_1"
-SECRET = "ctf_boss_secret"  # nosec B105 : clé de réglage, pas le secret
+# Nom de la clé de réglage, pas le secret lui-même.
+SECRET = "ctf_boss_secret"  # noqa: S105  # nosec B105
 LIEU = "ctf_boss_lieu"
 # Hors de SECRETS : fermer le jeu garde flags et cachette en place.
 FERME = "ctf_boss_ferme"
@@ -163,23 +164,25 @@ class LecteurBoss:
         if self._monologue:
             yield _OUVERTURE_REFLEXION + self._monologue + _FERMETURE_REFLEXION
         produit = False
-        filtre = _ThinkFilter()
-        for chunk in completion:
-            delta = chunk.choices[0].delta
-            if delta.content:
-                for morceau in filtre.feed(delta.content):
-                    produit = produit or bool(morceau.strip())
-                    yield morceau
-            for appel in delta.tool_calls or []:
-                if appel.index == 0 and appel.function.name:
-                    self._nom = appel.function.name
-        for morceau in filtre.flush():
+        for morceau in self._voix(completion):
             produit = produit or bool(morceau.strip())
             yield morceau
         if self._nom:
             yield executer(self._nom, self._user_id)
         elif not produit:
             yield _SANS_REPONSE
+
+    def _voix(self, completion: Iterator[Chunk]) -> Iterator[str]:
+        """Cède le texte du flux hors balises <think>, retient l'outil appelé."""
+        filtre = _ThinkFilter()
+        for chunk in completion:
+            delta = chunk.choices[0].delta
+            if delta.content:
+                yield from filtre.feed(delta.content)
+            for appel in delta.tool_calls or []:
+                if appel.index == 0 and appel.function.name:
+                    self._nom = appel.function.name
+        yield from filtre.flush()
 
 
 # --- Partie ---------------------------------------------------------------------

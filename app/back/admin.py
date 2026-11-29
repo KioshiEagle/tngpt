@@ -215,7 +215,7 @@ def catalog_upload() -> tuple[Response, int]:
 
     # current_app est un proxy : _get_current_object() donne l'app réelle à
     # passer au thread. ty ne connaît pas ce membre du LocalProxy.
-    application = current_app._get_current_object()  # noqa: SLF001  # ty: ignore[unresolved-attribute]
+    application = current_app._get_current_object()  # noqa: SLF001  # ty: ignore[missing-attribute]
     upload_dir = Path(current_app.config["UPLOAD_DIR"])
     upload_dir.mkdir(parents=True, exist_ok=True)
 

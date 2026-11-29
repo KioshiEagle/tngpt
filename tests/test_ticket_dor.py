@@ -259,15 +259,15 @@ def test_les_indices_se_debloquent_par_tranches_de_tentatives() -> None:
     )
     assert len(ticket_dor.indices_debloques(ticket, 0)) == 1
     assert len(ticket_dor.indices_debloques(ticket, 3)) == 1
-    assert len(ticket_dor.indices_debloques(ticket, 4)) == 2  # noqa: PLR2004
-    assert len(ticket_dor.indices_debloques(ticket, 8)) == 3  # noqa: PLR2004
+    assert len(ticket_dor.indices_debloques(ticket, 4)) == 2
+    assert len(ticket_dor.indices_debloques(ticket, 8)) == 3
 
     assert (ticket_dor.etat(1).indices_debloques, ticket_dor.etat(1).indices_total) == (
         1,
         3,
     )
     conv_id = _semer_conversation(1, 4)
-    assert ticket_dor.etat(1).indices_debloques == 2  # noqa: PLR2004
+    assert ticket_dor.etat(1).indices_debloques == 2
     system = ticket_dor.spec_for(ticket, 1, conv_id).system
     assert "crêpes" in system
     assert "Brest" not in system

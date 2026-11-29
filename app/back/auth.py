@@ -2,7 +2,7 @@ import base64
 import hashlib
 import os
 import secrets
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
@@ -58,7 +58,7 @@ def _en_local() -> bool:
 
 
 @contextmanager
-def _http_tolere() -> Iterator[None]:
+def _http_tolere() -> Generator[None]:
     """Lève l'exigence https d'oauthlib le temps d'un échange en local.
 
     La variable est restaurée en sortie : posée durablement, elle vaudrait

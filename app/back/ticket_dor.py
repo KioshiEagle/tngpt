@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import permutations
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
 
 from .clubs import motif_mot, normalize
 from .generate import (
@@ -20,6 +21,9 @@ from .generate import (
 )
 from .llm import Chunk
 from .models import Conversation, TicketDor, TicketDorProposition, User, db
+
+if TYPE_CHECKING:
+    from sqlalchemy.engine import CursorResult
 
 JEU = "ticket_dor"
 MAX_ESSAIS = 5
@@ -273,16 +277,20 @@ def etat(user_id: int) -> Etat:
 
 def _reclamer(user_id: int) -> bool:
     """Déclare le gagnant si personne ne l'est encore ; faux si on a été devancé."""
-    resultat = db.session.execute(
-        db.update(TicketDor)
-        .where(
-            TicketDor.ticket_id == _PARTIE_ID,
-            TicketDor.gagnant_id.is_(None),
-            TicketDor.ouvert.is_(True),
-        )
-        .values(gagnant_id=user_id, gagne_at=datetime.now(UTC))
+    # Un UPDATE rend un CursorResult, que la signature de `execute` ne dit pas.
+    resultat = cast(
+        "CursorResult[Any]",
+        db.session.execute(
+            db.update(TicketDor)
+            .where(
+                TicketDor.ticket_id == _PARTIE_ID,
+                TicketDor.gagnant_id.is_(None),
+                TicketDor.ouvert.is_(True),
+            )
+            .values(gagnant_id=user_id, gagne_at=datetime.now(UTC))
+        ),
     )
-    return resultat.rowcount == 1  # ty: ignore[unresolved-attribute]
+    return resultat.rowcount == 1
 
 
 def annonce_victoire(ticket: TicketDor) -> str:
