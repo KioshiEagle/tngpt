@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
-import psycopg2
+import psycopg
 import requests
 from dotenv import load_dotenv
 
@@ -123,7 +123,7 @@ class Cadence:
 
 def questions(limite: int) -> list[str]:
     """Questions distinctes du journal, dédoublonnées à la normalisation."""
-    with psycopg2.connect(os.environ["DATABASE_URL"]) as cnx:
+    with psycopg.connect(os.environ["DATABASE_URL"]) as cnx:
         cur = cnx.cursor()
         cur.execute(
             "SELECT question FROM queries WHERE result_count > 0 ORDER BY created_at"
