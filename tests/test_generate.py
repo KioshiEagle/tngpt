@@ -732,7 +732,7 @@ def test_plusieurs_entetes_disparaissent_tous() -> None:
 
 def test_un_texte_sans_entete_passe_intact() -> None:
     """Le filtre ne doit rien changer au cas courant, celui de qwen."""
-    assert _sans_entetes("c'est ", "ANONYME-AE Personne.") == "c'est ANONYME-AE Personne."
+    assert _sans_entetes("c'est ", "la réponse.") == "c'est la réponse."
 
 
 # --- Millésime des sources ------------------------------------------------------
