@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.8-python3.13-trixie
+FROM ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie
 
 WORKDIR /app
 
